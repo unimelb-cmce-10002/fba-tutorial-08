@@ -1,0 +1,10 @@
+*.html
+*.Rproj
+.quarto/*
+.Rproj.user/*
+.Rhistory
+.Rproj.user
+
+/.quarto/
+
+**/*.quarto_ipynb

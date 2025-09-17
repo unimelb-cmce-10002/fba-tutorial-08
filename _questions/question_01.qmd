@@ -1,0 +1,356 @@
+<!-- question-type: prepare -->
+### Exercise 1: Play with Financial Data
+
+In the data file, `financials.csv` contains basic financial statement data for a list of firms. Below are brief definitions of each variable:
+
+- `tic`: Stock ticker, the symbol used for trading their stocks on the market
+- `gvkey`: Global Company Key used in database to uniquely identify each firm
+- `datadate`: Fiscal quarter end dates for each fiscal quarter
+- `fyear`: Fiscal year
+- `fqtr`: Fiscal quarter (1, 2, 3, or 4)
+- `report_date`: The dates when quarterly financial reports are issued (NOTE: financial information is not known or available to the public before this date)
+- `sale`: Sales revenue
+- `cogs`: Costs of goods sold
+- `xsga`: Selling, general, and administration (SG&A) expenses
+- `ni`: Net income
+- `at`: Total assets
+- `lt`: Total Liabilities
+- `seq`: Shareholders' equity
+- `ceq`: Common equity
+- `pstk`: Preferred stock
+
+
+#### (a) Fiscal Quarter Ends and Reporting Dates
+
+Financial reports are not immediately available to the public when a fiscal year/quarter ends. Instead, it takes time for companies to gather relevant information and prepare their financial reports. As a result, the actual dates when financial reports are available to investors and stakeholders, `report_date`, is different from fiscal quarter end dates, `datadate`. 
+
+(a1) In the dataset `financials`, keep the data for all fiscal quarters ends after 2019-01-01, use data wrangling tools to calculate the number of days between fiscal quarter ends (`datadate`) and reporting dates (`report_date`).
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Load packages before you go
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(patchwork) # Combine multiple plots
+# Load data into R
+financials <- YOUR_CODE("data/financials.csv")
+
+```
+
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Convert dates in the <date> format
+financials_q1 <- financials %>% 
+    YOUR_CODE(
+        datadate = YOUR_CODE(datadate),
+        report_date = YOUR_CODE(report_date),
+        num_lags = report_date - datadate
+    ) %>%
+    filter(YOUR_CODE >= 2019) %>% 
+    arrange(desc(num_lags))
+
+```
+
+(a2) Get descriptive statistics for your variable `num_lags`. Create a histogram showing the distribution of the number of days between fiscal quarter ends and reporting dates. 
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Generate histogram
+YOUR_CODE + 
+    labs(
+        x = "Number of Lagged Days",
+        y = "# of firms"
+    ) +
+    theme_minimal(base_size = 12)
+
+```
+
+(a3) What factors will affect the number of lagged days between fiscal quarter ends and reporting dates?
+
+
+#### (b) Financial Numbers and Ratios
+
+You may have already learned from your accounting and finance subjects about some simple financial numbers and ratios. In this exercise, we are going to calculate some of them using real data from financial statements.
+
+(b1) Create a histogram showing the distribution of **total assets** in the sample after 2019-01-01. How does it look like? 
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Generate histogram
+YOUR_CODE + 
+    labs(
+        x = "Total Assets",
+        y = "# of firms"
+    ) +
+    theme_minimal(base_size = 12)
+
+```
+
+(b2) Take natural logarithmic transformation ($log()$) over **total assets**, and redo the histogram. Does it look similar to the one in (b1)?
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Log tranformation
+financials_q1 <- financials_q1 %>%
+    YOUR_CODE(log_at = log(at)) 
+
+# Plot log-transformed total assets
+YOUR_CODE + 
+    labs(
+        x = "Total Assets",
+        y = "# of firms"
+    ) +
+    theme_minimal(base_size = 12)
+```
+::: {.callout-tip}
+## Logarithmic Transformation
+
+As we can see in the first plot of total assets, the distribution of total assets looks odd. Most firms concentrates near the left of the histogram, while several giant firms are on the far right. In data analyses, such distribution may not be ideal because:
+
+- Make it difficult for us to visualize the distribution in a meaningful way
+- May introduce problems to statistical procedures 
+
+One immediate remedy (recall Tutorial 7) would be dropping all the outliers on the right. However, this may not be ideal if we are analyzing financial market. "Outlier firms" are actually giants in the economy and deserves more attention (e.g., JP Morgan, Bank of America, and HSBC in the data).
+
+Hence, we consider another remedy: using logarithmic transformation to make the distribution more consistent to "normal distribution" (in the bell shape). This is a standard procedure when dealing with variables such as total assets and market capitalization.
+
+:::
+
+(b3) Obtain net income numbers and return-on-asset (ROA) for sample companies. When we compare profitability across companies, should we focus on net income or ROA? Why?
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Log tranformation
+financials_q1 <- financials_q1 %>% 
+    YOUR_CODE(roa = ni/at)
+
+# Get summary statistics for net income and ROA (mean, median, standard deviation, etc.)
+YOUR_CODE(financials_q1 %>% select(roa, ni))
+```
+
+#### (c) Reporting Lags and Firm Characteristics
+
+Reporting lags matter for quant traders. As information is not immediately available after fiscal quarter/year ends, quant traders always mark the release dates of financial reports so that they incorporate new information into their models in a timely fashion. Hence, understanding the reporting lags offers additional information to quant traders.
+
+Using log-transformed total assets and ROA calculated in part (b), create two scattered plots with linear line fitting all the points. Do you observe any relation between firm size (or profitability)?
+
+```{r}
+#| eval: false
+#| warning: false
+
+p1 <- YOUR_CODE + 
+    labs(x = "Log(Total Assets)", y = "Number of Lagged Days") +
+    theme_minimal(base_size = 12)
+
+p2 <- YOUR_CODE + 
+    labs(x = "ROA", y = "Number of Lagged Days") +
+    theme_minimal(base_size = 12)
+
+p1 / p2
+
+```
+
+
+
+<!-- BEGIN PROFILE:r-teaching-guide -->
+::: {.content-visible when-profile="r-teaching-guide"}
+
+::: {.teaching-block}
+
+::: {.teaching-block-header}
+Teaching Note
+:::
+
+::: {.teaching-block-body}
+
+🎯 **Learning Objective** 
+Students should:
+
+- Understand the difference between fiscal quarter end dates (datadate) and reporting dates (report_date), and why this matters for financial analysis.
+
+- Gain experience in using R (with dplyr, lubridate, and ggplot2) for dates and financial data wrangling and visualization.
+
+- Explore the distributional properties of firm financials (e.g., assets, net income) and apply transformations (e.g., log) to improve analysis.
+
+- Analyze how firm characteristics (size, profitability) relate to reporting lags.
+
+✅   **Core Concepts to Highlight**
+
+- Reporting lag: The gap between fiscal period end (datadate) and the actual report_date. Important for understanding the timing of information release to markets.
+
+- Skewness in financial data: Firm size (assets, revenues) is highly skewed, with a few giant firms dominating.
+
+- Logarithmic transformation: Used to normalize skewed data without discarding meaningful outliers (giant firms).
+
+- Profitability metrics:
+    - Net income = dollar measure of profit.
+    - ROA = net income / assets, a scaled measure that allows comparison across firms of different sizes.
+
+💬 **Suggested In-Class Prompts** (if needed)
+
+- Why do companies report later than the fiscal quarter end? What kinds of processes or regulations might cause the lag?
+
+- What happens if you try to subtract `datadate` from `report_date` without converting to proper date format? Try it and explain the error.
+
+- When comparing two firms—one giant bank with \$10B assets and one small firm with \$100M assets—should we use net income or ROA to decide who is more profitable?
+
+- Do you expect larger firms to have shorter or longer reporting lags? Why might profitability be related to lags?
+
+📌 **Common Misunderstandings**
+
+- Confusing `datadate` with `report_date`: Students may assume financial data is available at fiscal period end, ignoring reporting lags.
+
+- Forgetting to convert date columns properly: Not using dmy() (or correct format) leads to errors in calculating differences.
+
+- Linear interpretation of scatterplots: Believing correlations imply causation, rather than understanding these are exploratory associations.
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-teaching-guide -->
+
+<!-- BEGIN PROFILE:r-solutions -->
+::: {.content-visible when-profile="r-solutions" when-profile="r-teaching-guide"}
+
+::: {.solution-block}
+
+::: {.solution-block-header}
+Solution
+:::
+
+::: {.solution-block-body}
+
+#### (a) Fiscal Quarter Ends and Reporting Dates
+
+(a1) 
+
+```{r}
+# Load packages before you go
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(patchwork) # Combine multiple plots
+# Load data into R
+financials <- read.csv("data/financials.csv")
+
+```
+
+
+```{r}
+# Convert dates in the <date> format
+financials_q1 <- financials %>% 
+    mutate(
+        datadate = dmy(datadate),
+        report_date = dmy(report_date),
+        num_lags = report_date - datadate
+    ) %>%
+    filter(year(datadate) >= 2019) %>% 
+    arrange(desc(num_lags))
+
+```
+
+(a2) 
+
+```{r}
+#| fig.show: "asis"
+# Generate histogram
+ggplot(financials_q1, aes(x = num_lags)) +
+    geom_histogram(bins = 30) + 
+    labs(
+        x = "Number of Lagged Days",
+        y = "# of firms"
+    ) +
+    theme_minimal(base_size = 12)
+
+```
+
+(a3) What factors will affect the number of lagged days between fiscal quarter ends and reporting dates?
+
+
+#### (b) Financial Numbers and Ratios
+
+(b1)
+
+```{r}
+#| fig.show: "asis"
+# Generate histogram
+ggplot(financials_q1, aes(x = at)) +
+    geom_histogram(bins = 30) + 
+    labs(
+        x = "Total Assets",
+        y = "# of firms"
+    ) +
+    theme_minimal(base_size = 12)
+
+```
+
+(b2)
+
+```{r}
+# Log tranformation
+financials_q1 <- financials_q1 %>%
+    mutate(log_at = log(at)) 
+
+# Plot log-transformed total assets
+ggplot(financials_q1, aes(x = log_at)) +
+    geom_histogram(bins = 30) + 
+    labs(
+        x = "Total Assets",
+        y = "# of firms"
+    ) +
+    theme_minimal(base_size = 12)
+```
+
+
+(b3) 
+
+```{r}
+# Log tranformation
+financials_q1 <- financials_q1 %>% 
+    mutate(roa = ni/at)
+
+```
+
+#### (c) Reporting Lags and Firm Characteristics
+
+```{r}
+p1 <- ggplot(financials_q1, aes(x = log_at, y = num_lags)) +
+    geom_point() +
+    geom_smooth(method = "lm") + 
+    labs(x = "Log(Total Assets)", y = "Number of Lagged Days") +
+    theme_minimal(base_size = 12)
+
+p2 <- ggplot(financials_q1, aes(x = roa, y = num_lags)) +
+    geom_point() +
+    geom_smooth(method = "lm") + 
+    labs(x = "ROA", y = "Number of Lagged Days") +
+    theme_minimal(base_size = 12)
+
+p1 / p2
+
+```
+
+
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-solutions -->

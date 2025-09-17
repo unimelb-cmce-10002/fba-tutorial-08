@@ -1,0 +1,10 @@
+project:
+  render:
+    - tutorial.qmd
+title: 'Tutorial 8: Develop and Test Stock Trading Strategies'
+execute:
+  eval: false
+format:
+  html:
+    output-file: "tutorial-r-questions"
+    output-ext:  "html"

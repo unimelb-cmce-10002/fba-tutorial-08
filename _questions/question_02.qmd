@@ -1,0 +1,272 @@
+<!-- question-type: prepare -->
+### Exercise 2: Stock Prices and Returns 
+
+Standard & Poor's 500 (S&P 500) is one of the most important index in the global financial market. It tracks the stock performance of the 500 leading companies listed on U.S. stock exchanges. You will be working on developing trading strategies using constituent stocks within S&P 500. As a starting point, you are going to do some data wrangling work over the provided dataset `sp500_panel.csv`. The variables are defined as follows:
+
+- `gvkey`: Global Company Key.
+- `tic`: Stock ticker, the symbol used for trading their stocks on the market.
+- `date`: The last trading day of a month.
+- `prc`: Closing prices (already adjusted for dividends payout, stock splits, etc.) at the end of the month.
+- `ret`: Stock returns from the beginning to the end of a month.
+- `shrout`: The number of shares (in 1000s) outstanding at the end of a month.
+
+```{r}
+#| eval: false
+#| warning: false
+# Load packages before you go
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+
+# Load data into R
+sp500 <- YOUR_CODE
+```
+
+
+
+#### (a) Date Variables
+
+To prepare for our in-class exercise on backtesting trading strategies, we need to do some work to get our date variables ready so that we are able to merge stock prices and returns with financial ratios. When dealing with stock (as well as other financial assets) trading data, we need to be mindful the difference between trading days and calendar days. As there is no trading on weekends and holidays, you will see dates missing when you look at daily trading data. Also, the month/year ends in trading data may not be the last day of a month/year.
+
+The `date` column in the data refers to the last trading day of the month rather than the last calendar day. For example, the last trading day of August 2025 is `29/08/2025` because the last two days were a weekend. Such incidence may introduce inconsistency in date variables and prevent us from merging data by dates. One common practice is to push the date to the last calendar day (i.e., push `29/08/2025` to `31/08/2025`). 
+
+Think about how to use `lubridate` to achieve this goal. Note that there are multiple ways of doing this task - be creative!
+
+```{r}
+#| eval: false
+#| warning: false
+# There are multiple ways of pushing the last trading day to last calendar day
+# (not just the two methods below)
+#     Note that you can always convert dates to 
+#     year, month, day components and start from there
+
+sp500_q2 <- YOUR_CODE
+
+
+```
+
+#### (b) Variable calculation
+
+In the second part, you are going to calculate the following variables using stock price and return data of S&P 500 stocks:
+
+- Market capitalization (`mktcap`): the market value of all shares, calculated as stock prices multiplied by the number of shares outstanding on the market.
+- Returns of the past month (`ret_past1`) and the next month (`ret_next1`).
+
+::: {.callout-tip}
+## Tips
+Use tickers (`tic`) rather than `gvkey` to group stocks in this case. This is because one company may issue more than one stocks (of different classes). Trading data of different classes of stocks can be different. However, using `tic` may not be always correct because firms may change their tickers in some scenarios.
+
+In practice, we will use alternative IDs for stocks so that each stock is uniquely identified (e.g., `PERMNO` in the CRSP Database).
+:::
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Calculate Market cap
+sp500_q2 <- YOUR_CODE
+
+# Return of past month and the next month
+sp500_q2 <- sp500_q2 %>%
+    YOUR_CODE(tic) %>%
+    YOUR_CODE(date, .by_group = TRUE) %>%
+    YOUR_CODE(
+        ret_past1 = YOUR_CODE(ret, 1),
+        ret_next1 = YOUR_CODE(ret, 1)
+    )
+
+```
+
+#### (c) Rolling-Window Cumulative Returns
+
+When analyzing financial market data (as well as other time series data), it is common that we conduct rolling-window calculation. For example, we may calculate the moving average of prices and use it as trading signals. For example, one famous example in stock trading is called "golden cross" (may not be valid though... you can verify it with your data)
+
+> "Golden Cross" in the stock market: when short-term moving average line (e.g., MA of five days) cross long-term moving average line (e.g., MA of 60 days), stock prices tend to move up further. 
+
+For each month in the data, we are going to use R to calculate cumulative returns of this stock in past 12 months but exclude the most recent month. Specifically, for a given month $t$, we are going to calculate the cumulative returns from the beginning of month $t-12$ to the end of month $t-2$. We are going to use `roll_prod` from `slider` to do this particular task. You may search for `slider` online to understand how we set up the function (optional).
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Necessary package for rolling
+library(slider)
+
+roll_prod <- 
+    function(x, n) exp(slide_dbl(log1p(x), 
+    sum, .before = n - 1, .complete = TRUE)) - 1
+
+# Rolling calculation (using `roll_prod`)
+sp500_q2 <- sp500_q2 %>%
+    arrange(tic, date) %>%
+    group_by(tic) %>% 
+    mutate(
+        ret_past12 = roll_prod(lag(ret, 2), 11)
+    ) %>% ungroup()
+
+```
+
+ 
+ 
+<!-- BEGIN PROFILE:r-teaching-guide -->
+::: {.content-visible when-profile="r-teaching-guide"}
+
+::: {.teaching-block}
+
+::: {.teaching-block-header}
+Teaching Note
+:::
+
+::: {.teaching-block-body}
+
+🎯 **Learning Objective** 
+Students should:
+
+- Understand the difference between trading days and calendar days in financial markets, and why this matters when aligning datasets.
+
+- Learn how to adjust dates (e.g., pushing last trading day to last calendar day) using `lubridate`.
+
+- Gain practice with time-series operations (lag and lead).
+
+- Apply rolling-window techniques to compute cumulative returns and connect to trading signals.
+
+✅   **Core Concepts to Highlight**
+
+- Trading vs calendar dates: Stock market data does not align perfectly with calendar months due to weekends/holidays. Normalizing to month-ends enables consistent merges with accounting/financial datasets.
+
+- Market capitalization: A measure of firm size in markets, calculated as price × shares outstanding. Commonly used in portfolio construction and risk weighting.
+
+- Lagged vs forward returns:
+ -`ret_past1`: performance in the most recent past period, used as a predictor in trading strategies.
+ - `ret_next1`: performance in the following period, often the dependent variable in forecasting/backtesting.
+ 
+- Rolling windows: Technique to capture historical information dynamically (e.g., 12-month momentum strategies).
+
+
+💬 **Suggested In-Class Prompts** (if needed)
+
+- Why do we push trading dates to the last calendar day? What problems could arise if we don’t?
+
+- Suppose you build a strategy predicting next month’s return using last month’s return. What assumptions are you making? Does this sound realistic?
+
+- How would you modify the rolling calculation to include the most recent month instead of excluding it? What difference would that make?
+
+
+
+📌 **Common Misunderstandings**
+
+- Date misalignment: Forgetting to adjust trading dates to calendar month-end, leading to mismatches when merging with financial data.
+
+- Ticker vs gvkey confusion: Students may assume ticker is always unique and stable, not recognizing ticker changes or multiple share classes.
+
+- Wrong order in lag/lead: Applying lag/lead without arranging by date within group_by(tic) causes incorrect results.
+
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-teaching-guide -->
+
+<!-- BEGIN PROFILE:r-solutions -->
+::: {.content-visible when-profile="r-solutions" when-profile="r-teaching-guide"}
+
+::: {.solution-block}
+
+::: {.solution-block-header}
+Solution
+:::
+
+::: {.solution-block-body}
+
+
+```{r}
+
+#| warnings: False
+# Load packages before you go
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+
+# Load data into R
+sp500 <- read.csv("data/sp500_panel.csv")
+
+```
+
+
+
+#### (a) Date Variables
+
+```{r}
+# There are multiple ways of pushing the last trading day to last calendar day
+# (not just the two methods below)
+#     Note that you can always convert dates to 
+#     year, month, day components and start from there
+
+
+# Method 1
+sp500_q2 <- sp500 %>%
+    mutate(date = dmy(date)) %>%
+    mutate(date = as.Date(ceiling_date(date, 'month')) - 1)
+
+# Method 2
+sp500_q2 <- sp500 %>%
+    mutate(date = dmy(date)) %>%
+    mutate(date = rollback(date, roll_to_first = FALSE))
+
+# Method 3
+sp500_q2 <- sp500 %>%
+    mutate(date = dmy(date),
+           year = year(date),
+           month = month(date)
+           ) %>%
+    mutate(date = make_date(year, month + 1, 1) - 1)
+
+```
+
+#### (b) Variable calculation
+
+```{r}
+# Market cap
+sp500_q2 <- sp500_q2 %>%
+    mutate(mktcap = prc * shrout)
+
+# Return of past month and the next month
+sp500_q2 <- sp500_q2 %>%
+    group_by(tic) %>%
+    arrange(date, .by_group = TRUE) %>%
+    mutate(
+        ret_past1 = lag(ret, 1),
+        ret_next1 = lead(ret, 1)
+    )
+
+```
+
+#### (c) Rolling-Window Cumulative Returns
+
+```{r}
+# Necessary package for rolling
+library(slider)
+
+roll_prod <- 
+    function(x, n) exp(slide_dbl(log1p(x), 
+    sum, .before = n - 1, .complete = TRUE)) - 1
+
+# Rolling calculation (using `roll_prod`)
+sp500_q2 <- sp500_q2 %>%
+    arrange(tic, date) %>%
+    group_by(tic) %>% 
+    mutate(
+        ret_past12 = roll_prod(lag(ret, 2), 11)
+    ) %>% ungroup()
+
+```
+
+ 
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-solutions -->

@@ -1,0 +1,84 @@
+<!-- question-type: inclass -->
+### Final Remarks
+
+In Exercises 3 and 4, you may have already obtained significant returns from your trading strategies (more than 100% for some groups). Are you going to dive directly into the market and implement your strategies right away? 
+
+> Waiiiiit a SECOND!
+
+We have to make a disclaimer that
+
+> The information and data results of this exercise materials is ONLY for the purposes of teaching and learning of CMCE10002: Foundations of Business Analytics at the University of Melbourne. All information within this document does not constitute investment recommendations or financial advice of any forms.
+
+The work you have just done is a great start while still far away from real quant trading. Here are a few things:
+
+- We do not use raw returns to evaluate the performance of trading strategies, instead, we focus on "excess returns" (exceeding certain benchmarks).
+
+- We have not simulated any trading activities in our backtesting. It is not guaranteed that we are always able to buy/sell the stocks at the end of the month (depending on the market conditions and whether we have a counterparty). Also, trading costs are not accounted for in our backtests (which can be huge in some scenarios).
+
+- We have not separate out the part of the return we are gaining for taking additional risk (i.e., in an unrealized world, we may not be so lucky...). 
+
+Also, there are many things you need to learn before you are able to independently design and test trading strategies:
+
+- Knowledge of financial markets, investment phylosophy and experience, accounting and finance theories
+
+- Advanced mathematical tools and statistics
+
+- Techniques for optimization and simulation
+
+That said, if you have worked through this tutorial, you deserve to applaud yourself for the progress made. Keep going if this is the path you want to pursue.
+
+<!-- BEGIN PROFILE:r-teaching-guide -->
+::: {.content-visible when-profile="r-teaching-guide"}
+
+::: {.teaching-block}
+
+::: {.teaching-block-header}
+Teaching Note
+:::
+
+::: {.teaching-block-body}
+
+🎯 **Learning Objective** 
+Students should:
+
+- Recognize the limitations of classroom backtesting compared to real-world trading.
+
+- Encourage students to reflect on their learning progress and future pathways in analytics/finance.
+
+✅   **Core Concepts to Highlight**
+
+N/A
+
+💬 **Suggested In-Class Prompts** (if needed)
+
+N/A
+
+📌 **Common Misunderstandings**
+
+N/A
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-teaching-guide -->
+
+<!-- BEGIN PROFILE:r-solutions -->
+::: {.content-visible when-profile="r-solutions" when-profile="r-teaching-guide"}
+
+::: {.solution-block}
+
+::: {.solution-block-header}
+Solution
+:::
+
+::: {.solution-block-body}
+
+N/A
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-solutions -->

@@ -1,0 +1,8 @@
+project:
+  render:
+    - tutorial.qmd
+title: 'Solutions: Develop and Test Stock Trading Strategies'
+format:
+  html:
+    output-file: "tutorial-r-solutions"
+    output-ext:  "html"

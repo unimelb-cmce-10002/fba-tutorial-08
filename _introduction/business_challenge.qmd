@@ -1,0 +1,17 @@
+## The Business Challenge
+
+Quantitative trading, or quant trading, is an investment approach that relies on data, statistics, and computer power instead of intuition or "gut feeling." It has become one of the most important and pervasive forces in global financial markets, with many stock trades driven by quantitative strategies rather than human stock pickers. Instead of relying on subjective judgment or qualitative analysis on individual firms, quant traders design strategies based on patterns observed in financial or market data, test those strategies using historical data (a process called back-testing), and use them to guide real investment decisions. This data-driven approach is used not only by hedge funds, but also by pension funds and ETFs that we may be investing in every day.
+
+When you hear “quant trading,” you might imagine complicated math formulas, high-speed computers, and algorithms buying and selling stocks in milliseconds. That is partly true, whereas not all quant trading is alike. Some strategies are actually quite simple and use information you have already seen in accounting or finance classes. 
+
+**Foundamental-based quant trading** is a genre of quant investment that builds trading strategies based on fundamentals (i.e., numbers that describe a company's financial status and performance). This type of strategies are widely adopted, especially among institutions that trade at a lower frequency and prefer fewer adjustments to portfolios. The inputs of such strategies are often from financial statements, such as:
+
+- Profitability: gross profits, operating profits, net income, etc.
+- Growth: sales growth, asset growth 
+- Financial ratios: market-to-book ratio, P/E ratio, etc.
+
+Suppose you are an quant trader working for FBE Investment Group. You are targeting U.S. S&P 500 firms and have a total asset under management (AUM) of $1,000,000 as of today. You are going to develop and backtest trading strategies using real data from the market. 
+
+
+
+

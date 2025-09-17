@@ -1,0 +1,11 @@
+::: {.callout-tip}
+## Learning Goals {.unnumbered}
+
+By the end of this tutorial, you should be able to:
+
+- Understand the concepts and workflows of quant trading strategy development and backtests.
+- Learn how to deal with financial market data (stock returns and firms' financial statement data).
+- Execute data wrangling on dates and joins by date ranges.
+- Be aware of the alignment of dates and time stamps in backtesting to avoid look-ahead bias.
+- Apply basic backtesting procedures to evaluate trading signals and performance of trading strategies.
+:::

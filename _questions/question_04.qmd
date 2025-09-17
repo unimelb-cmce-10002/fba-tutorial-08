@@ -1,0 +1,357 @@
+<!-- question-type: inclass -->
+### Exercise 4: Trade on Financial Statement Information
+
+In the last exercise, we are going to take a step further by bringing in financial statement numbers and ratios in our quantitative trading strategies.
+
+Financial statements and reports provides useful information for us to assess firms' operating performance and financial health and predict the value of a stock in the future. Such metrics are important factors that may affect stock prices. For example, if we observe that a firm's profitability is deteriorating, it may signal that the firm may create less value for its shareholders, which may result in a decline in stock prices. 
+
+As a quant trader, you want to exploit such information to invest your money into firms that are more likely to deliver good performance and higher stock returns. As a required step for your strategy design, you are required to conduct backtests to evaluate the performance of your strategy using historical data.
+
+
+```{r}
+# Load packages and data
+# load packages
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(tidyr)
+
+# Load stock return file from Q2
+sp500_q4 <- sp500_q2
+
+# Load financial data from CSV
+financials <- read.csv("data/financials.csv")
+
+```
+
+
+#### (a) Calculate the signal from financial data
+
+(a1) Inspect all the date variables in `financials`: are they stored in the `<date>` format? If not, convert them into `<date>` formatted variable.
+
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Check date variable
+YOUR_CODE(YOUR_CODE) 
+YOUR_CODE(YOUR_CODE)
+
+# Date format conversion? Assign the data you would like to work on further as
+# "financials_q4"
+financials_q4 <- financials %>%
+    YOUR_CODE
+```
+
+(a2) Since we have already obtained the template for backtesting in Q3, we are going to construct several signals and evaluate them in the next steps at a time.
+
+- Gross profitability: (sale - cogs)/at
+- Operating profitability: (sale - cogs - xsga)/at
+- Sales growth (YoY)
+
+::: {.callout-important}
+
+Why do we scale profits by total assets? What if we do not?
+
+::: 
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Signal construction
+financials_q4 <- financials_q4 %>%
+    YOUR_CODE(gvkey) %>%
+    YOUR_CODE(YOUR_CODE, .by_group = TRUE) %>%
+    YOUR_CODE(
+        gp = (sale - cogs)/at,
+        op = (sale - cogs - xsga)/at,
+        sales_growth = YOUR_CODE
+    ) %>% ungroup()
+
+
+```
+
+
+
+
+#### (b) Align the Dates
+
+The major challenge here is to merge financial statement data into the S&P 500 stock return data we have worked on in Exercises 2 and 3. For your trading strategy, you rank firms at the end of each month $t$ and evalute the performance of each ranked group for the next month $t+1$. However, financial statements and reports are not release at the end of each month nor at the monthly frequency. As a result, we are not able to join `financials_q4` and `sp500_q4` directly by dates and firm IDs.
+
+For quant traders, you always want to incorporate most up-to-date information when you are adjusting your portfolios and investments. Hence, at the end of each month, you would like to rank firms based on the **most recently released** financial statement data. We are going to stick to this rule and figure out how to merge our dataset.
+
+**Joining by date range**. It is not uncommon that we are going to do joins by date ranges. For example, we may need to merge Data A with Data B so that the dates in Data A falls in between two different date columns in Data B. In this case, we are doing something similar:
+
+-  We would like to use `sp500_q4` as the base dataset and do a `inner_join` with `financials_q4`. 
+-  We are doing exact match for `gvkey` in our joining process, but range matches for date variables.
+-  For each stock-month observation, we would like to match it with the most recently available financial data in `financials_q4`
+-  In other words, for each month-end `date` in `sp500_q4`, we select the `report_date` from `financials_q4` that is the most recent date right before (and closest to) that month-end.
+
+Below is the program we are going to execute. Please finish the missing part.
+
+```{r}
+#| eval: false
+#| warning: false
+
+
+# Merge financials to stock return data
+merged_data <- sp500_q4 %>%
+    inner_join(financials_q4, join_by(gvkey, date > report_date)) %>%
+    # Select the most recent one from all dates merged with a month end 
+    group_by(gvkey, date) %>%
+    slice_max(report_date, with_ties = FALSE) %>%
+    ungroup() %>%
+    arrange(gvkey, date)
+```
+
+
+#### (c) Evaluate performance of your strategies
+
+Use the backtesting template, evaluate the performance for (1) Operating Profitability and (2) Sales Growth. 
+
+```{r}
+#| eval: false
+#| warning: false
+
+FILL IN THIS CHUNK BY YOURSELF
+
+```
+
+(c) Discuss with your classmate:
+
+- Are these trading strategy feasible in reality?
+- Are you convinced by the results of your analyses? Why?
+- Are we ready to put the strategies in use now? Is there anything that may affect the effectiveness of the strategies?
+
+
+
+<!-- BEGIN PROFILE:r-teaching-guide -->
+::: {.content-visible when-profile="r-teaching-guide"}
+
+::: {.teaching-block}
+
+::: {.teaching-block-header}
+Teaching Note
+:::
+
+::: {.teaching-block-body}
+
+🎯 **Learning Objective** 
+Students should:
+
+- Join financial statement information to stock returns in a right way.
+
+- Practice date hygiene: ensure reporting dates (`report_date`) are used (not `datadate`) to avoid look-ahead bias when joining with month-end stock data.
+
+- Implement as-of merges (range joins): for each stock-month, pick the most recent report released on/before the portfolio formation date.
+
+- Construct and interpret signals (e.g., gross profitability gp, operating profitability op, sales growth) and evaluate their relation to future returns.
+
+- Execute the full backtesting loop: signal → monthly sorts → next-month returns → cumulative performance → risk-adjusted evaluation.
+
+- Develop critical thinking about in-sample success and appreciate limits (survivorship bias, sample period, economic rationale).
+
+✅   **Core Concepts to Highlight**
+
+- Operating profitability, defined as operating profits (sale - cogs - xsga) scaled by total assets. This metric is sometimes better than the bottom-line net income as it focuses on core business operations without considering other gains and losses.
+
+- Others are the same as Exercise 3.
+
+
+💬 **Suggested In-Class Prompts** (if needed)
+
+- If we join on `datadate`, what kind of bias do we introduce? 
+
+- Why do we use `join_by(gvkey, date > report_date)` and then `slice_max(report_date)`
+
+- What real-world frictions (transaction costs, rebalancing, delayed data availability) could erode these backtested returns?
+
+
+📌 **Common Misunderstandings**
+
+- Using `datadate` instead of `report_date` in joins → look-ahead bias (illegally using unreleased information).
+
+- Joining on exact dates only (expecting `date` == `report_date`) rather than range join `date` > `report_date`.
+
+- NaNs/infinite signals (e.g., at == 0, missing sale/xsga) not filtered → polluted sorts and averages.
+
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-teaching-guide -->
+
+<!-- BEGIN PROFILE:r-solutions -->
+::: {.content-visible when-profile="r-solutions" when-profile="r-teaching-guide"}
+
+::: {.solution-block}
+
+::: {.solution-block-header}
+Solution
+:::
+
+::: {.solution-block-body}
+
+
+
+```{r}
+# Load packages and data
+# load packages
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(tidyr)
+
+# Load stock return file from Q2
+sp500_q4 <- sp500_q2
+
+# Load financial data from CSV
+financials <- read.csv("data/financials.csv")
+
+```
+
+
+#### (a) Calculate the signal from financial data
+
+(a1) Inspect all the date variables in `financials`: are they stored in the `<date>` format? If not, convert them into `<date>` formatted variable.
+
+
+```{r}
+# Check date variable
+class(financials$datadate) 
+class(financials$report_date)
+
+# Date format conversion? Assign the data you would like to work on further as
+# "financials_q4"
+financials_q4 <- financials %>%
+    mutate(
+        datadate = dmy(datadate),
+        report_date = dmy(report_date)
+    )
+
+```
+
+(a2) Since we have already obtained the template for backtesting in Q3, we are going to construct several signals and evaluate them in the next steps at a time.
+
+```{r}
+# Signal construction
+financials_q4 <- financials_q4 %>%
+    group_by(gvkey) %>%
+    arrange(datadate, .by_group = TRUE) %>%
+    mutate(
+        gp = (sale - cogs - xsga)/at,
+        op = (sale - cogs - xsga)/at,
+        sales_growth = sale/lag(sale, 4) - 1
+    ) %>% ungroup()
+
+
+```
+
+
+
+
+#### (b) Align the Dates
+
+The major challenge here is to merge financial statement data into the S&P 500 stock return data we have worked on in Exercises 2 and 3. For your trading strategy, you rank firms at the end of each month $t$ and evalute the performance of each ranked group for the next month $t+1$. However, financial statements and reports are not release at the end of each month nor at the monthly frequency. As a result, we are not able to join `financials_q4` and `sp500_q4` directly by dates and firm IDs.
+
+For quant traders, you always want to incorporate most up-to-date information when you are adjusting your portfolios and investments. Hence, at the end of each month, you would like to rank firms based on the **most recently released** financial statement data. We are going to stick to this rule and figure out how to merge our dataset.
+
+
+
+**Joining by date range**. It is not uncommon that we are going to do joins by date ranges. For example, we may need to merge Data A with Data B so that the dates in Data A falls in between two different date columns in Data B. In this case, we are doing something similar:
+
+-  We would like to use `sp500_q4` as the base dataset and do a `inner_join` with `financials_q4`. 
+-  We are doing exact match for `gvkey` in our joining process, but range matches for date variables.
+-  For each stock-month observation, we would like to match it with the most recently available financial data in `financials_q4`
+-  In other words, for each month-end `date` in `sp500_q4`, we select the `report_date` from `financials_q4` that is the most recent date right before (and closest to) that month-end.
+
+Below is the program we are going to execute. Please finish the missing part.
+
+```{r}
+# Merge financials to stock return data
+merged_data <- sp500_q4 %>%
+    inner_join(financials_q4, join_by(gvkey, date > report_date)) %>%
+    # Select the most recent one from all dates merged with a month end 
+    group_by(gvkey, date) %>%
+    slice_max(report_date, with_ties = FALSE) %>%
+    ungroup() %>%
+    arrange(gvkey, date)
+```
+
+
+
+```{r}
+
+## Step 1: Select and Construct a Signal 
+##### Assign the variable name of the trading signal to an object
+signal <- "gp" 
+raw_data <- merged_data
+
+## Step 2: Rank stocks into groups based on the signal at the end of each month
+rank_stock <- raw_data %>%
+    # Make sure the signal is missing and finite
+    filter(is.finite(!!sym(signal)) & !is.na(!!sym(signal))) %>%
+    group_by(date) %>% 
+    mutate(
+        # ntile() sort a column and divide into ordered groups
+        group = ntile(!!sym(signal), 5) # 5-largest, 1-smallest
+    ) %>%
+    ungroup()
+
+# Aggregate at the group and month level
+agg_to_group <- rank_stock %>%
+    group_by(date, group) %>%
+    summarise(group_ret = mean(ret_next1, na.rm = TRUE), .groups = "drop") %>%
+    arrange(date, group)
+
+
+# Make it wide (need to load tidyr)
+agg_to_group_wide <- agg_to_group %>%
+    pivot_wider(names_from = group, 
+                values_from = `group_ret`, 
+                names_prefix = "Group")
+
+
+# Step 3: Evaluate performance
+## Calculate cumulative returns
+group_return <- agg_to_group_wide %>%
+    filter(!is.na(date) & !is.na(Group1)) %>%
+    arrange(date) %>%
+    mutate(
+        across(`Group1`:`Group5`, ~ (cumprod(1 + .x) - 1), 
+               .names = "{col}")
+    )
+
+## Visualize the pattern
+ggplot(group_return) +
+    geom_line(aes(x = date, y = Group1 * 100, color = "Group 1")) +
+    geom_line(aes(x = date, y = Group5 * 100, color = "Group 5")) +
+    labs(x = "Date", y = "Returns (%)") + 
+    theme_minimal(base_size = 12)
+
+## Evaluate risk and Sharpe ratio
+agg_to_group %>%
+    group_by(group) %>%
+    summarise(
+        mean_ret = mean(group_ret, na.rm = TRUE),
+        sd_ret = sd(group_ret, na.rm = TRUE), 
+        ratio = mean_ret/sd_ret
+    )
+
+```
+
+(c) 
+Answers in the "Final Remark" part.
+
+
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-solutions -->

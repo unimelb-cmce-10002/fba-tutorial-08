@@ -1,0 +1,427 @@
+<!-- question-type: inclass -->
+### Exercise 3: Making Money from Historical Stock Trading Data?
+
+Many investors are trading on historical data of stock performance. Some investors prefer to trade on smaller stocks because they feel these stocks are more profitable that the larger stocks. Some investors focus on analyzing price trends and decide their trading strategies based on recent price trends:
+
+- Momentum strategy: buy (sell) stocks when their returns in the recent months were high (low)
+- Reversal strategy: buy (sell) stocks when their returns in the recent months were low (high)
+
+With monthly stock return data of S&P 500 firms, your team is considering testing these strategies based on historical stock trading data. 
+
+Below is the roadmap for a typical backtesting, and you will follow the procedure to do yours.
+
+1. Select and construct a signal
+
+    - A signal in quant trading is a variable or a firm/stock characteristic that you would like to evaluate its relation with future stock returns
+    - In this case, your signal will be "returns in the recent months."
+    
+2. Rank stocks into groups based on the signal
+
+    - Rank stocks in your pool for **each trading period** (each month for this exercise).
+    - If the signal is working, you may expect the signal is either positively or negatively associated with **future stock returns**.
+    
+3. Evaluate performance by group
+
+- Instead of looking at individual stocks, we rank stocks into groups so that the random errors are cancelled out
+
+- Here is the detailed procedure:
+    - At the end of each month $t$, we rank stocks into 5 groups based on **the most recently available value** of the selected signal.
+    - We calculate the mean of `ret_next1` (month $t+1$'s (next month's) return) for each group
+    - If the signal works, we would see the group with the largest values for the signal outperforms or underperforms the group with the smallest values.
+    
+
+#### (a) Get your data ready (directly from Exercise 2 (pre-class))
+
+Directly use your data from Exercise 2. You should already have returns in the past and the next months, as well as rolling-window past 12-month returns
+```{r}
+#| eval: false
+#| warning: false
+
+# load packages
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(tidyr)
+
+# Assign the data as a new object for this question:
+sp500_q3 <- sp500_q2
+
+```
+
+#### (b) Small vs. Large 
+
+To test if small firms outperform large firms in stock performance, we use their market capitalization to measure their size. 
+
+(b1) At the end of each month $t$, we use end-of-month market cap (publicly available information) as the trading signal. For each month, we rank all stocks by market cap and sort them into five groups (1 = smallest, 5 = largest).
+
+::: {.callout-tip}
+## Programming with Variable Names
+
+Sometimes you may want to write your program in a more generic form so that it can be easily altered to do similar tasks. For example, the backtesting program is basically the same no matter which signal you are testing. Hence, it would save us some time if we create a more generic program.
+
+In the code, we first assign the column name of the signal (`"mktcap"`) in this case to an object `signal`. Note that `signal` is now a string value. Next, when we use `dplyr` in data wrangling, we can directly use the object `signal` in the code. To avoid confusion, we need to use `!!sym()` to wrap `signal`. `sym()` converts the string value ("mktcap") into a signal, and `!!` unquotes it so `dplyr` understands it as a column rather than a string value.
+
+:::
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Small vs. Large
+
+## Step 1: Select and Construct a Signal 
+##### Assign the variable name of the trading signal to an object
+signal <- "mktcap" 
+raw_data <- sp500_q3
+
+## Step 2: Rank stocks into groups based on the signal at the end of each month
+rank_stock <- raw_data %>%
+    # Make sure the signal is missing and finite
+    filter(is.finite(!!sym(signal)) & !is.na(!!sym(signal))) %>%
+    group_by(date) %>% 
+    mutate(
+        # ntile() sort a column and divide into ordered groups
+        group = ntile(!!sym(signal), 5) # 5-largest, 1-smallest
+    ) %>%
+    ungroup()
+
+```
+
+(b2) Once we have all stocks sorted for *each* month, we can proceed with aggregating stocks by group for each month and calculate the average return in month $t+1$ for each group formed at the end month $t$. 
+
+```{r}
+#| eval: false
+#| warning: false
+# Aggregate at the group and month level
+agg_to_group <- rank_stock %>%
+    YOUR_CODE(date, group) %>%
+    YOUR_CODE(group_ret = mean(ret_next1, na.rm = TRUE), .groups = "drop") %>%
+    YOUR_CODE(date, group)
+```
+
+(b3) To make things easier for us to visualize return patterns for each group over time using `ggplot()`, we prefer to have the returns of each group stored as a single column:
+
+```{r}
+#| eval: false
+#| warning: false
+# Make it wide (need to load tidyr)
+agg_to_group_wide <- agg_to_group %>%
+    YOUR_CODE(names_from = group, 
+              values_from = `group_ret`, 
+              names_prefix = "Group")
+
+```
+
+(b4) Now, we are ready to evaluate the performance of each group over time and see if it is more profitable to buy small-size or large-size stocks:
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Step 3: Evaluate performance
+## Calculate cumulative returns
+group_return <- agg_to_group_wide %>%
+    filter(!is.na(date) & !is.na(Group1)) %>%
+    arrange(date) %>%
+    YOUR_CODE(
+        across(`Group1`:`Group5`, ~ (cumprod(1 + .x) - 1), 
+               .names = "{col}")
+    )
+
+## Visualize the pattern
+ggplot(group_return) +
+    geom_line(aes(x = date, y = Group1 * 100, color = "Group 1")) +
+    geom_line(aes(x = date, y = Group5 * 100, color = "Group 5")) +
+    labs(x = "Date", y = "Returns (%)") + 
+    theme_minimal(base_size = 12)
+
+
+```
+(b5) In addition to the returns, risk is another important consideration in stock investment. You may want to take a look at the standard deviation of returns that each group earns over time. One useful metrics is to scale the average return of each group with the standard deviation (similar to the idea of Sharpe Ratio). We are going to walk back to `agg_to_group` to do this task:
+
+```{r}
+#| eval: false
+#| warning: false
+
+## Consider risk
+
+agg_to_group %>%
+    YOUR_CODE(group) %>%
+    YOUR_CODE(
+        mean_ret = mean(group_ret, na.rm = TRUE),
+        sd_ret = sd(group_ret, na.rm = TRUE), 
+        ratio = mean_ret/sd_ret
+    )
+
+```
+
+(b6) Based on your analyses, would you think small firms or large firms to be more favorable investment targets? Why or Why not? Would you think the results from your backtesting apply to the future?
+
+
+#### (c) Momentum and Reversal Strategy
+
+Now, we can reuse the program that we built for testing "small vs. large" strategy. As we have endeavored to make the program more generic. We only need to change the variable names for the trading signal at the very beginning.
+
+(c1) Use S&P 500 data to evaluate if momentum and reversal strategy works (you may look at both short-term and medium-term returns (i.e., past 1-month and 12-month returns))
+
+```{r}
+#| eval: false
+#| warning: false
+
+# Momentum & Reversal
+
+##### Assign the variable name of the trading signal to an object
+signal <- YOUR_CODE
+raw_data <- YOUR_CODE 
+
+
+### Copy your code from part (b) below
+
+# COPY YOUR CODE HERE!
+
+```
+
+(c2) Do momentum and reversal strategies work in S&P 500 during the sample period (2019 - 2024)? Discuss about why (or why don't) such strategy work.
+
+
+
+<!-- BEGIN PROFILE:r-teaching-guide -->
+::: {.content-visible when-profile="r-teaching-guide"}
+
+::: {.teaching-block}
+
+::: {.teaching-block-header}
+Teaching Note
+:::
+
+::: {.teaching-block-body}
+
+🎯 **Learning Objective** 
+Students should:
+
+- Understand the concept of backtesting and why it is used in quantitative trading.
+
+- Learn to construct trading signals (e.g., firm size, past returns) and evaluate their predictive power for future returns.
+
+- Gain hands-on experience doing basic quant trading strategy backtests.
+
+- Explore risk-adjusted performance (mean vs. volatility, Sharpe ratio–like metrics).
+
+- Develop critical thinking about whether past strategies are predictive of future performance.
+
+✅   **Core Concepts to Highlight**
+
+- Trading signal: Any variable used to sort stocks (e.g., size, past returns) to predict future returns.
+
+- Risk-return tradeoff: High returns may come with higher risk; scaling returns by volatility (Sharpe-like ratio) gives a more balanced evaluation.
+
+- Momentum strategy: Buy stocks with high past returns, sell those with low past returns → assumes returns continue.
+
+- Reversal strategy: Buy stocks with poor past performance, sell those with strong past performance → assumes returns reverse.
+
+- Backtesting limitations: Past performance may not generalize to future markets; sample-specific results may be due to chance or changing market dynamics.
+
+💬 **Suggested In-Class Prompts** (if needed)
+
+- Why do we sort stocks into groups rather than just looking at individual stock returns?
+- If Group 1 (small firms) outperforms Group 5 (large firms), does it mean small firms are always better investments?
+- Do you think backtesting results from 2019–2024 will necessarily apply in 2025 and beyond? What real-world changes might break these strategies?
+
+📌 **Common Misunderstandings**
+
+- Forgetting grouping by month: Students may rank stocks across the whole dataset instead of within each month.
+
+- Not handling missing returns properly.
+
+- Students may think a strategy that works in-sample (2019–2024) will definitely work in the future.
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-teaching-guide -->
+
+<!-- BEGIN PROFILE:r-solutions -->
+::: {.content-visible when-profile="r-solutions" when-profile="r-teaching-guide"}
+
+::: {.solution-block}
+
+::: {.solution-block-header}
+Solution
+:::
+
+::: {.solution-block-body}
+
+#### (a) Get your data ready (directly from Exercise 2 (pre-class))
+
+```{r}
+# load packages
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(tidyr)
+
+# Assign the data as a new object for this question:
+sp500_q3 <- sp500_q2
+
+```
+
+#### (b) Small vs. Large 
+
+(b1) 
+
+```{r}
+
+# Small vs. Large
+
+## Step 1: Select and Construct a Signal 
+##### Assign the variable name of the trading signal to an object
+signal <- "mktcap" 
+raw_data <- sp500_q3
+
+## Step 2: Rank stocks into groups based on the signal at the end of each month
+rank_stock <- raw_data %>%
+    # Make sure the signal is missing and finite
+    filter(is.finite(!!sym(signal)) & !is.na(!!sym(signal))) %>%
+    group_by(date) %>% 
+    mutate(
+        # ntile() sort a column and divide into ordered groups
+        group = ntile(!!sym(signal), 5) # 5-largest, 1-smallest
+    ) %>%
+    ungroup()
+
+```
+
+(b2) 
+
+
+```{r}
+# Aggregate at the group and month level
+agg_to_group <- rank_stock %>%
+    group_by(date, group) %>%
+    summarise(group_ret = mean(ret_next1, na.rm = TRUE), .groups = "drop") %>%
+    arrange(date, group)
+```
+
+(b3) 
+
+```{r}
+# Make it wide (need to load tidyr)
+agg_to_group_wide <- agg_to_group %>%
+    pivot_wider(names_from = group, 
+                values_from = `group_ret`, 
+                names_prefix = "Group")
+
+```
+
+(b4) 
+
+```{r}
+
+# Step 3: Evaluate performance
+## Calculate cumulative returns
+group_return <- agg_to_group_wide %>%
+    filter(!is.na(date) & !is.na(Group1)) %>%
+    arrange(date) %>%
+    mutate(
+        across(`Group1`:`Group5`, ~ (cumprod(1 + .x) - 1), 
+               .names = "{col}")
+    )
+
+## Visualize the pattern
+ggplot(group_return) +
+    geom_line(aes(x = date, y = Group1 * 100, color = "Group 1")) +
+    geom_line(aes(x = date, y = Group5 * 100, color = "Group 5")) +
+    labs(x = "Date", y = "Returns (%)") + 
+    theme_minimal(base_size = 12)
+
+
+```
+
+(b5) 
+
+```{r}
+## Consider risk
+
+agg_to_group %>%
+    group_by(group) %>%
+    summarise(
+        mean_ret = mean(group_ret, na.rm = TRUE),
+        sd_ret = sd(group_ret, na.rm = TRUE), 
+        ratio = mean_ret/sd_ret
+    )
+
+```
+
+#### (c) Momentum and Reversal Strategy
+
+```{r}
+# Momentum
+
+## Step 1: Select and Construct a Signal 
+##### Assign the variable name of the trading signal to an object
+signal <- "ret_past12" 
+raw_data <- sp500_q3
+
+## Step 2: Rank stocks into groups based on the signal at the end of each month
+rank_stock <- raw_data %>%
+    # Make sure the signal is missing and finite
+    filter(is.finite(!!sym(signal)) & !is.na(!!sym(signal))) %>%
+    group_by(date) %>% 
+    mutate(
+        # ntile() sort a column and divide into ordered groups
+        group = ntile(!!sym(signal), 5) # 5-largest, 1-smallest
+    ) %>%
+    ungroup()
+
+# Aggregate at the group and month level
+agg_to_group <- rank_stock %>%
+    group_by(date, group) %>%
+    summarise(group_ret = mean(ret_next1, na.rm = TRUE), .groups = "drop") %>%
+    arrange(date, group)
+
+
+# Make it wide (need to load tidyr)
+agg_to_group_wide <- agg_to_group %>%
+    pivot_wider(names_from = group, 
+                values_from = `group_ret`, 
+                names_prefix = "Group")
+
+
+# Step 3: Evaluate performance
+## Calculate cumulative returns
+group_return <- agg_to_group_wide %>%
+    filter(!is.na(date) & !is.na(Group1)) %>%
+    arrange(date) %>%
+    mutate(
+        across(`Group1`:`Group5`, ~ (cumprod(1 + .x) - 1), 
+               .names = "{col}")
+    )
+
+## Visualize the pattern
+ggplot(group_return) +
+    geom_line(aes(x = date, y = Group1 * 100, color = "Group 1")) +
+    geom_line(aes(x = date, y = Group5 * 100, color = "Group 5")) +
+    labs(x = "Date", y = "Returns (%)") + 
+    theme_minimal(base_size = 12)
+
+## Evaluate risk and Sharpe ratio
+agg_to_group %>%
+    group_by(group) %>%
+    summarise(
+        mean_ret = mean(group_ret, na.rm = TRUE),
+        sd_ret = sd(group_ret, na.rm = TRUE), 
+        ratio = mean_ret/sd_ret
+    )
+
+```
+
+
+
+:::
+
+:::
+
+:::
+<!-- END PROFILE:r-solutions -->
