@@ -59,7 +59,7 @@ To test if small firms outperform large firms in stock performance, we use their
 
 Sometimes you may want to write your program in a more generic form so that it can be easily altered to do similar tasks. For example, the backtesting program is basically the same no matter which signal you are testing. Hence, it would save us some time if we create a more generic program.
 
-In the code, we first assign the column name of the signal (`"mktcap"`) in this case to an object `signal`. Note that `signal` is now a string value. Next, when we use `dplyr` in data wrangling, we can directly use the object `signal` in the code. To avoid confusion, we need to use `!!sym()` to wrap `signal`. `sym()` converts the string value ("mktcap") into a signal, and `!!` unquotes it so `dplyr` understands it as a column rather than a string value.
+In the code, we first assign the column name of the signal (`"mktcap"`) in this case to an object `signal`. Note that `signal` is now a string value. Next, when we use `dplyr` in data wrangling, we can directly use the object `signal` in the code. To avoid confusion, we need to use `!!sym()` to wrap `signal`. `sym()` converts the string value ("mktcap") into a symbol, and `!!` unquotes it so `dplyr` understands it as a column rather than a string value.
 
 :::
 
@@ -157,6 +157,14 @@ agg_to_group %>%
 
 (b6) Based on your analyses, would you think small firms or large firms to be more favorable investment targets? Why or Why not? Would you think the results from your backtesting apply to the future?
 
+Based on the plots above, it appears to be the case that stocks with smaller market cap outperforms those with larger market cap. However, we should not take this result at its face value. There are many factors that our backtests have not considered:
+
+- Risk. Smaller firms are generally more risky than larger firms (especially major downside risk). For example, it is much more likely for a small firm than for a large firm to go bankrupt.
+
+- Trading costs. Compared with large stocks, small stocks have limited number of investors trading them. As a result, we may not be able to find a counterparty when we want to buy/sell a small stock immediately. This implies:
+    - The backtest performance may not be attainable (because backtests do not guarantee that trading is always possible).
+    - Additional trading costs (for example, we may need to quote a higher (lower) prices to buy (sell) ) may bring down our gains.
+
 
 #### (c) Momentum and Reversal Strategy
 
@@ -183,7 +191,11 @@ raw_data <- YOUR_CODE
 
 (c2) Do momentum and reversal strategies work in S&P 500 during the sample period (2019 - 2024)? Discuss about why (or why don't) such strategy work.
 
+- Trading strategies lose its edge when many investors are using the same signal.
+    - Momentum and reversal type of trading strategies are widely known by investors. When many investors are trading based on the same signal, they will end up with buying/selling the same set of stocks at the same/similar time point. As a result, investors may bid up prices when they would like to buy, and push off prices when they would like to sell.
 
+- Algorithmic trading are driving away profits from price trends.
+    - Algorithmic trading has been gaining its power since 2010s. Hedge funds employ algorithms to automatically analyze market conditions and trading orders to optimize their trading activities. The expansion of algorithmic trading makes the profit from traditional trading strategies diminish more quickly than before.
 
 <!-- BEGIN PROFILE:r-teaching-guide -->
 ::: {.content-visible when-profile="r-teaching-guide"}

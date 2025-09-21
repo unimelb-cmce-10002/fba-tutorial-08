@@ -95,7 +95,6 @@ Below is the program we are going to execute. Please finish the missing part.
 #| eval: false
 #| warning: false
 
-
 # Merge financials to stock return data
 merged_data <- sp500_q4 %>%
     inner_join(financials_q4, join_by(gvkey, date > report_date)) %>%
@@ -243,7 +242,7 @@ financials_q4 <- financials_q4 %>%
     group_by(gvkey) %>%
     arrange(datadate, .by_group = TRUE) %>%
     mutate(
-        gp = (sale - cogs - xsga)/at,
+        gp = (sale - cogs)/at,
         op = (sale - cogs - xsga)/at,
         sales_growth = sale/lag(sale, 4) - 1
     ) %>% ungroup()

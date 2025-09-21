@@ -27,10 +27,6 @@ When you hear “quant trading,” you might imagine complicated math formulas, 
 
 Suppose you are an quant trader working for FBE Investment Group. You are targeting U.S. S&P 500 firms and have a total asset under management (AUM) of $1,000,000 as of today. You are going to develop and backtest trading strategies using real data from the market. 
 
-## Prepare these Exercises before Class 
-
-Prepare these exercises before coming to class. Plan to spend 30 minutes on these exercises.
-
 ### Exercise 1: Play with Financial Data
 
 In the data file, `financials.csv` contains basic financial statement data for a list of firms. Below are brief definitions of each variable:
@@ -158,6 +154,12 @@ Hence, we consider another remedy: using logarithmic transformation to make the 
 :::
 
 (b3) Obtain net income numbers and return-on-asset (ROA) for sample companies. When we compare profitability across companies, should we focus on net income or ROA? Why?
+
+::: {.callout-tip}
+## `summary()`
+
+`summary()` is a function that tabulates descriptive statistics of variables (including mean, median, standard deviation, values at different percentiles).
+:::
 
 ```{r}
 #| eval: false
@@ -301,15 +303,12 @@ sp500_q2 <- sp500_q2 %>%
 
 ```
 
+ 
+ 
 
 ```{r}
 # Write your answer here
 ```
-
-## In-Class Exercises
-
-You will discuss these exercises in class with your peers in small groups and with your tutor. These exercises build from the exercises you have prepared above, you will get the most value from the class if you have completed those above before coming to class.
-
 
 ### Exercise 3: Making Money from Historical Stock Trading Data?
 
@@ -371,7 +370,7 @@ To test if small firms outperform large firms in stock performance, we use their
 
 Sometimes you may want to write your program in a more generic form so that it can be easily altered to do similar tasks. For example, the backtesting program is basically the same no matter which signal you are testing. Hence, it would save us some time if we create a more generic program.
 
-In the code, we first assign the column name of the signal (`"mktcap"`) in this case to an object `signal`. Note that `signal` is now a string value. Next, when we use `dplyr` in data wrangling, we can directly use the object `signal` in the code. To avoid confusion, we need to use `!!sym()` to wrap `signal`. `sym()` converts the string value ("mktcap") into a signal, and `!!` unquotes it so `dplyr` understands it as a column rather than a string value.
+In the code, we first assign the column name of the signal (`"mktcap"`) in this case to an object `signal`. Note that `signal` is now a string value. Next, when we use `dplyr` in data wrangling, we can directly use the object `signal` in the code. To avoid confusion, we need to use `!!sym()` to wrap `signal`. `sym()` converts the string value ("mktcap") into a symbol, and `!!` unquotes it so `dplyr` understands it as a column rather than a string value.
 
 :::
 
@@ -468,6 +467,14 @@ agg_to_group %>%
 
 (b6) Based on your analyses, would you think small firms or large firms to be more favorable investment targets? Why or Why not? Would you think the results from your backtesting apply to the future?
 
+Based on the plots above, it appears to be the case that stocks with smaller market cap outperforms those with larger market cap. However, we should not take this result at its face value. There are many factors that our backtests have not considered:
+
+- Risk. Smaller firms are generally more risky than larger firms (especially major downside risk). For example, it is much more likely for a small firm than for a large firm to go bankrupt.
+
+- Trading costs. Compared with large stocks, small stocks have limited number of investors trading them. As a result, we may not be able to find a counterparty when we want to buy/sell a small stock immediately. This implies:
+    - The backtest performance may not be attainable (because backtests do not guarantee that trading is always possible).
+    - Additional trading costs (for example, we may need to quote a higher (lower) prices to buy (sell) ) may bring down our gains.
+
 #### (c) Momentum and Reversal Strategy
 
 Now, we can reuse the program that we built for testing "small vs. large" strategy. As we have endeavored to make the program more generic. We only need to change the variable names for the trading signal at the very beginning.
@@ -486,11 +493,17 @@ raw_data <- YOUR_CODE
 
 ### Copy your code from part (b) below
 
-COPY YOUR CODE HERE!
+# COPY YOUR CODE HERE!
 
 ```
 
 (c2) Do momentum and reversal strategies work in S&P 500 during the sample period (2019 - 2024)? Discuss about why (or why don't) such strategy work.
+
+- Trading strategies lose its edge when many investors are using the same signal.
+    - Momentum and reversal type of trading strategies are widely known by investors. When many investors are trading based on the same signal, they will end up with buying/selling the same set of stocks at the same/similar time point. As a result, investors may bid up prices when they would like to buy, and push off prices when they would like to sell.
+
+- Algorithmic trading are driving away profits from price trends.
+    - Algorithmic trading has been gaining its power since 2010s. Hedge funds employ algorithms to automatically analyze market conditions and trading orders to optimize their trading activities. The expansion of algorithmic trading makes the profit from traditional trading strategies diminish more quickly than before.
 
 ```{r}
 # Write your answer here
@@ -613,13 +626,9 @@ FILL IN THIS CHUNK BY YOURSELF
 - Are you convinced by the results of your analyses? Why?
 - Are we ready to put the strategies in use now? Is there anything that may affect the effectiveness of the strategies?
 
-
-
-
-*Write your answer here*
-
-
-
+```{r}
+# Write your answer here
+```
 
 ### Final Remarks
 
@@ -648,3 +657,6 @@ Also, there are many things you need to learn before you are able to independent
 - Techniques for optimization and simulation
 
 That said, if you have worked through this tutorial, you deserve to applaud yourself for the progress made. Keep going if this is the path you want to pursue.
+
+*Write your answer here*
+

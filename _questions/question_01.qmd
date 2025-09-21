@@ -130,6 +130,12 @@ Hence, we consider another remedy: using logarithmic transformation to make the 
 
 (b3) Obtain net income numbers and return-on-asset (ROA) for sample companies. When we compare profitability across companies, should we focus on net income or ROA? Why?
 
+::: {.callout-tip}
+## `summary()`
+
+`summary()` is a function that tabulates descriptive statistics of variables (including mean, median, standard deviation, values at different percentiles).
+:::
+
 ```{r}
 #| eval: false
 #| warning: false
@@ -282,6 +288,11 @@ ggplot(financials_q1, aes(x = num_lags)) +
 
 (a3) What factors will affect the number of lagged days between fiscal quarter ends and reporting dates?
 
+- Preparation for financial reporting. After the end of each fiscal year/quarter, companies need to gather information from its internal information systems and summarize operating outcomes from each business unit to create financial reports. The process may take a few weeks/months depending on the **size** and the **complexity** of the company. 
+    - The graph in (c) seems to be deviating from this idea. This is mainly because of some outliers in the sample (stocks not listed on major exchanges but via the OTC market).
+
+- Intentional delay. Companies may intentionally delay their issuance of financial reports when they have poor financial performance or bad news. 
+
 
 #### (b) Financial Numbers and Ratios
 
@@ -326,6 +337,8 @@ financials_q1 <- financials_q1 %>%
     mutate(roa = ni/at)
 
 ```
+
+It would be more appropriate to use ROA instead of net income. This is because large firms (with more assets) generate more net income than small firms. To ensure that the metric is comparable across firms of different sizes, ROA (scaled by total assets) is better.
 
 #### (c) Reporting Lags and Firm Characteristics
 
